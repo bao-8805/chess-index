@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>8-Bit 像素中国象棋 (Debug 版)</title>
+    <title>8-Bit 像素中国象棋 (D 1.0.0.1)</title>
     <style>
         /* ==================== 引入网络像素字体 ==================== */
         @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
@@ -104,13 +104,31 @@
             justify-content: center;
             align-items: center;
             font-weight: bold;
-            font-size: clamp(4px, 4vw, 28px);
+            font-size: clamp(4px, 2vw, 28px);
             z-index: 10;
             /* 关键点：穿透点击事件，让底层的 cell 接收点击 */
             pointer-events: none; 
         }
         .piece.red { color: #d32f2f; }
         .piece.black { color: #000; }
+
+        /* ==================== 图片棋子 ==================== */
+        .piece.piece-img {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            width: 94%;   /* 稍微放大一点点，让图片撑满一些 */
+            height: 94%;
+        }
+        .piece.piece-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            display: block;
+            pointer-events: none;
+        }
 
         /* ==================== 高亮状态 ==================== */
         /* 选中己方棋子 */
@@ -219,6 +237,24 @@
             'b_c': '车', 'b_m': '马', 'b_x': '象', 'b_s': '士', 'b_j': '将', 'b_p': '炮', 'b_z': '卒'
         };
 
+        // 棋子 → 图片路径 映射表
+        const PIECE_IMAGES = {
+            'r_c': '.images/红车.png',
+            'r_m': '.images/红马.png',
+            'r_x': '.images/红象.png',
+            'r_s': '.images/红士.png',
+            'r_j': '.images/红帅.png',
+            'r_p': '.images/红炮.png',
+            'r_z': '.images/红兵.png',
+            'b_c': '.images/黑车.png',
+            'b_m': '.images/黑马.png',
+            'b_x': '.images/黑象.png',
+            'b_s': '.images/黑士.png',
+            'b_j': '.images/黑帅.png',
+            'b_p': '.images/黑炮.png',
+            'b_z': '.images/黑卒.png'
+        };
+
         // 初始棋盘布局 (10行 x 9列) 0为黑方底线，9为红方底线
         const INITIAL_BOARD = [
             ['b_c', 'b_m', 'b_x', 'b_s', 'b_j', 'b_s', 'b_x', 'b_m', 'b_c'],
@@ -248,11 +284,6 @@
         const panelEl = document.getElementById('panel');
 
         // ==================== 调试日志工具 ====================
-        /**
-         * 打印当前状态到控制台，便于分析
-         * @param {string} action - 触发动作的名称
-         * @param {object} extra - 额外需要打印的信息
-         */
         function logState(action, extra = {}) {
             console.groupCollapsed(`%c[象棋状态] ${action}`, 'color: #00ff00; font-weight: bold; font-size: 14px;');
             console.log(`当前回合: ${state.turn === 'r' ? '红方 (Red)' : '黑方 (Black)'}`);
@@ -318,7 +349,27 @@
                     if (piece) {
                         const pieceEl = document.createElement('div');
                         pieceEl.className = `piece ${piece[0] === 'r' ? 'red' : 'black'}`;
-                        pieceEl.innerText = PIECE_NAMES[piece];
+
+                        const imgSrc = PIECE_IMAGES[piece];
+                        if (imgSrc) {
+                            pieceEl.classList.add('piece-img');
+                            const img = document.createElement('img');
+                            img.src = encodeURI(imgSrc);
+                            img.alt = PIECE_NAMES[piece];
+                            img.draggable = false;
+                            
+                            // ★ 兜底：如果图片加载失败（404），退回显示汉字，防止出现破图
+                            img.onerror = () => {
+                                pieceEl.classList.remove('piece-img');
+                                pieceEl.innerHTML = ''; 
+                                pieceEl.innerText = PIECE_NAMES[piece];
+                            };
+                            
+                            pieceEl.appendChild(img);
+                        } else {
+                            pieceEl.innerText = PIECE_NAMES[piece];
+                        }
+
                         cell.appendChild(pieceEl);
                     }
 
@@ -512,14 +563,6 @@
 
         // ==================== 规则引擎 (走法生成) ====================
 
-        /**
-         * 获取指定棋子的所有合法走法
-         * @param {number} x - 棋子当前 X 坐标
-         * @param {number} y - 棋子当前 Y 坐标
-         * @param {string} piece - 棋子标识 (如 'r_c')
-         * @param {boolean} checkSelfCheck - 是否检查走法会导致己方被将军 (默认 true)
-         * @returns {Array} 合法走法列表
-         */
         function getValidMoves(x, y, piece, checkSelfCheck = true) {
             const color = piece[0]; // 颜色 'r' 或 'b'
             const type = piece[2];  // 类型 'c', 'm', 'x' 等，棋子编码格式为 r_c / b_c
@@ -648,9 +691,6 @@
             return moves;
         }
 
-        /**
-         * 检查将帅是否被吃，或当前回合方是否无子可动
-         */
         function checkGameOver() {
             const kings = { r: false, b: false };
             for (let y = 0; y < 10; y++) {
