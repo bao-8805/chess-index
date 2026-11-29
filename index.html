@@ -88,7 +88,7 @@
             z-index: 2;
         }
 
-        /* ==================== 棋子容器（已移除旧文字样式） ==================== */
+        /* ==================== 棋子容器 ==================== */
         .piece {
             position: absolute;
             width: 94%;
@@ -217,22 +217,22 @@
             'b_c': '车', 'b_m': '马', 'b_x': '象', 'b_s': '士', 'b_j': '将', 'b_p': '炮', 'b_z': '卒'
         };
 
-        // 棋子 → 图片路径 映射表
+        // 棋子 → 图片路径 映射表（已替换为 images/）
         const PIECE_IMAGES = {
-            'r_c': '.images/红车.png',
-            'r_m': '.images/红马.png',
-            'r_x': '.images/红象.png',
-            'r_s': '.images/红士.png',
-            'r_j': '.images/红帅.png',
-            'r_p': '.images/红炮.png',
-            'r_z': '.images/红兵.png',
-            'b_c': '.images/黑车.png',
-            'b_m': '.images/黑马.png',
-            'b_x': '.images/黑象.png',
-            'b_s': '.images/黑士.png',
-            'b_j': '.images/黑帅.png',
-            'b_p': '.images/黑炮.png',
-            'b_z': '.images/黑卒.png'
+            'r_c': 'images/red_ju.png',
+            'r_m': 'images/red_ma.png',
+            'r_x': 'images/red_xiang.png',
+            'r_s': 'images/red_shi.png',
+            'r_j': 'images/red_shuai.png',
+            'r_p': 'images/red_pao.png',
+            'r_z': 'images/red_bing.png',
+            'b_c': 'images/black_ju.png',
+            'b_m': 'images/black_ma.png',
+            'b_x': 'images/black_xiang.png',
+            'b_s': 'images/black_shi.png',
+            'b_j': 'images/black_jiang.png',
+            'b_p': 'images/black_pao.png',
+            'b_z': 'images/black_zu.png'
         };
 
         // 初始棋盘布局 (10行 x 9列) 0为黑方底线，9为红方底线
@@ -267,7 +267,7 @@
         function preloadImages() {
             Object.values(PIECE_IMAGES).forEach(src => {
                 const img = new Image();
-                img.src = encodeURI(src);
+                img.src = src;
             });
         }
         preloadImages();
