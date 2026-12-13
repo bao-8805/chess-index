@@ -197,6 +197,12 @@
             .panel-text { font-size: 1rem; }
             .btn { font-size: 1.1rem; padding: 8px; }
         }
+
+        /* ==================== 新增：移动端黑棋倒置显示 ==================== */
+        /* 当 body 带有 .mobile-flip（由 matchMedia 检测到移动端时添加） */
+        body.mobile-flip .piece img[src*="black_"] {
+            transform: rotate(180deg);
+        }
     </style>
 </head>
 <body>
@@ -217,15 +223,15 @@
             'b_c': '车', 'b_m': '马', 'b_x': '象', 'b_s': '士', 'b_j': '将', 'b_p': '炮', 'b_z': '卒'
         };
 
-        // 棋子 → 图片路径 映射表（已替换为 images/）
+        // 棋子 → 图片路径 映射表
         const PIECE_IMAGES = {
             'r_c': 'images/red_ju.png',
             'r_m': 'images/red_ma.png',
             'r_x': 'images/red_xiang.png',
             'r_s': 'images/red_shi.png',
-            'r_j': 'images/red_shuai.png',
+            'r_j': 'images/red_jiang.png',
             'r_p': 'images/red_pao.png',
-            'r_z': 'images/red_bing.png',
+            'r_z': 'images/red_zu.png',
             'b_c': 'images/black_ju.png',
             'b_m': 'images/black_ma.png',
             'b_x': 'images/black_xiang.png',
@@ -262,6 +268,21 @@
 
         const boardEl = document.getElementById('board');
         const panelEl = document.getElementById('panel');
+
+        // ==================== 新增：matchMedia 检测移动端 ====================
+        const mqMobile = window.matchMedia('(max-width: 600px)');
+
+        function applyMobileFlip() {
+            document.body.classList.toggle('mobile-flip', mqMobile.matches);
+        }
+
+        // 监听屏幕尺寸变化（兼容旧版 Safari 的 addListener）
+        if (typeof mqMobile.addEventListener === 'function') {
+            mqMobile.addEventListener('change', applyMobileFlip);
+        } else if (typeof mqMobile.addListener === 'function') {
+            mqMobile.addListener(applyMobileFlip);
+        }
+        applyMobileFlip();
 
         // ==================== 图片预加载 ====================
         function preloadImages() {
